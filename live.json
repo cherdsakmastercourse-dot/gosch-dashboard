@@ -1,0 +1,15 @@
+{
+  "updated": "2026-06-02 23:20",
+  "focus": "#4🅰 auto-start server เสร็จ",
+  "agents": [
+    { "name": "SOLO", "status": "working", "doing": "ตั้ง server ให้ start เองทุก logon (Startup) + รันด้วย Node เสร็จ" },
+    { "name": "LITA", "status": "idle", "doing": "ว่าง · เรียกใช้ได้ที่ Team Chat (ออกแบบ flow/guard)" },
+    { "name": "พี่บิ๊ก", "status": "online", "doing": "Owner · คุมทีม / ตัดสินใจ" }
+  ],
+  "projects": [
+    { "n": "GOSCH V8 — Mobile Button Layer", "own": "Solo + Lita", "p": 72, "done": 5, "total": 8, "note": "ปุ่มยืนยันนัดวัด LIVE @17 · ถัดไป ออกวัดหน้างาน" },
+    { "n": "GOSCH V8 — Code Cleanup (Dedup)", "own": "Solo", "p": 100, "done": 8, "total": 8, "note": "ลบ dead code 650 บรรทัด · deploy แล้ว ✅" },
+    { "n": "Command Center / Dashboard", "own": "Solo", "p": 90, "done": 10, "total": 11, "note": "หน้าต่างลากได้ + สถานะสด + projects live + auto-start server" },
+    { "n": "Phase 2 — เชื่อมข้อมูลจริง", "own": "Solo", "p": 70, "done": 5, "total": 7, "note": "endpoint @17 + สถานะสด + projects live + server ถาวร · เหลือ GOSCH auto-refresh" }
+  ]
+}

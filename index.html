@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GOSCH Dev War Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--neon:#3bd0ff;--neon2:#6df0c2;--gold:#ffd86b;--pink:#ff6bd5;--purple:#c9a0ff;
+    --panel:rgba(9,17,33,.92);--line:rgba(59,208,255,.35);--txt:#dbe7ff}
+  html,body{height:100%}
+  body{background:#070b16;background-image:radial-gradient(circle at 20% 0%,#11203f 0,transparent 55%),radial-gradient(circle at 85% 8%,#1a1430 0,transparent 50%),linear-gradient(#070b16,#05080f);
+    color:var(--txt);font-family:'VT323',monospace;font-size:18px;min-height:100vh;overflow:hidden}
+  .pixel{font-family:'Press Start 2P',monospace}
+  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:rgba(7,11,22,.95);padding:8px 14px;position:relative;z-index:1000}
+  .logo{font-size:11px;color:var(--neon);text-shadow:0 0 8px var(--neon)}.logo small{color:var(--gold);display:block;font-size:7px;margin-top:3px}
+  .nav{display:flex;gap:6px;flex:1;flex-wrap:wrap}.nav span{font-size:8px;color:#7fa6d8;padding:5px 7px;border-radius:5px;cursor:pointer}.nav .active{color:#06121f;background:var(--neon)}
+  .stat{font-size:10px;color:var(--gold)}.stat b{color:var(--neon2)}
+  .xpwrap{width:90px;height:11px;background:#0a1424;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .xpwrap i{display:block;height:100%;width:20%;background:linear-gradient(90deg,var(--gold),#ff9f43);transition:width .4s}
+  .tbtn{font-size:8px;cursor:pointer;color:#9fb6d8;border:1px solid var(--line);padding:5px 8px;border-radius:6px}
+  #desktop{position:relative;width:100%;height:calc(100vh - 52px);overflow:auto}
+  .win{position:absolute;border:1px solid var(--line);background:var(--panel);border-radius:9px;
+    box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 14px rgba(59,208,255,.1);display:flex;flex-direction:column;min-width:180px;overflow:hidden}
+  .win-bar{display:flex;align-items:center;justify-content:space-between;cursor:move;user-select:none;
+    background:linear-gradient(90deg,rgba(59,208,255,.22),transparent);padding:6px 9px;border-bottom:1px solid var(--line)}
+  .win-bar .t{font-family:'Press Start 2P';font-size:8px;color:var(--neon)}
+  .win-min{cursor:pointer;font-family:'Press Start 2P';font-size:9px;color:#9fb6d8;padding:0 4px}
+  .win-min:hover{color:#fff}
+  .win-body{flex:1;overflow:auto;padding:10px}
+  .win-rs{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;
+    background:linear-gradient(135deg,transparent 50%,var(--neon) 50%);opacity:.5}
+  .win.min{height:auto!important}.win.min .win-body,.win.min .win-rs{display:none}
+  .win-body::-webkit-scrollbar{width:7px}.win-body::-webkit-scrollbar-thumb{background:#23406b;border-radius:4px}
+  .row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed rgba(120,160,210,.15);font-size:16px}.row:last-child{border:0}.row .k{color:#9fb6d8}.row .v{color:#eaf3ff;font-weight:bold}
+  .up{color:var(--neon2)}.down{color:#ff6b6b}.mut{color:#6b85ad}
+  .agent{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed rgba(120,160,210,.15)}.agent:last-child{border:0}
+  .face{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:13px;border:1px solid #0007}
+  .agent .nm{font-size:15px}.agent .doing{font-size:13px;color:var(--neon2)}
+  .bar{height:18px;background:#0a1424;border:1px solid var(--line);border-radius:9px;overflow:hidden;position:relative}
+  .bar i{display:block;height:100%}.bar span{position:absolute;right:7px;top:0;font-size:13px;line-height:18px;text-shadow:0 0 4px #000}
+  .stage{position:relative;line-height:0;border-radius:6px;overflow:hidden;background:#0a0f1c}
+  #scene{image-rendering:pixelated;display:block;width:100%;height:auto}
+  .neon{position:absolute;top:6px;right:10px;text-align:right;font-size:9px;line-height:1.4;pointer-events:none}
+  .neon .a{color:#ff6bd5;text-shadow:0 0 8px #ff6bd5}.neon .b{color:var(--neon);text-shadow:0 0 8px var(--neon)}.neon .c{color:var(--gold);text-shadow:0 0 8px var(--gold)}.neon .d{color:var(--neon2);text-shadow:0 0 8px var(--neon2)}
+  .ovl{position:absolute;inset:0;pointer-events:none}
+  .tag{position:absolute;transform:translate(-50%,-100%);font-size:15px;padding:2px 8px;border-radius:6px;white-space:nowrap;color:#fff;text-shadow:1px 1px 0 #000;box-shadow:0 1px 5px #0008}
+  .bub{position:absolute;transform:translate(-50%,-100%);font-size:18px;font-weight:bold;color:#0c1a2b;background:#fff;padding:5px 11px;border:2px solid #14233a;border-radius:8px;white-space:nowrap;box-shadow:0 3px 0 #0007;opacity:0;transition:opacity .25s}
+  .bub::after{content:'';position:absolute;left:16px;bottom:-7px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #fff}
+  .proj{border:1px solid rgba(120,160,210,.2);border-left:4px solid var(--neon);border-radius:8px;padding:9px 11px;margin-bottom:9px;background:rgba(10,20,40,.45);cursor:pointer}
+  .proj h4{font-family:'Press Start 2P';font-size:9px;color:#eaf3ff;margin-bottom:5px;line-height:1.5}
+  .proj .meta{font-size:14px;color:#9fb6d8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:5px}
+  .badge{font-size:10px;padding:2px 7px;border-radius:5px;font-family:'Press Start 2P'}
+  .b-do{background:#11405f;color:var(--neon)}.b-done{background:#10402f;color:var(--neon2)}.b-rev{background:#2e1f4d;color:var(--purple)}.b-plan{background:#2a2f3d;color:#9fb6d8}
+  .addp{font-size:14px;color:var(--neon);cursor:pointer;margin-top:4px}
+  .chat{height:160px;overflow:auto;font-size:16px}.chat .m{padding:3px 0;border-bottom:1px dashed rgba(120,160,210,.12)}
+  .chat .m b{color:var(--neon)}.chat .m.solo b{color:#f0a07c}.chat .m.lita b{color:#4fd9b6}.chat .m.you b{color:var(--gold)}
+  .cin textarea{width:100%;height:42px;resize:none;background:#060c18;border:1px solid var(--line);border-radius:7px;color:#eaf3ff;font-family:'VT323';font-size:17px;padding:7px;margin-top:7px}
+  .cbtn{display:flex;gap:6px;margin-top:6px}.cbtn .b{flex:1;border:1px solid var(--line);border-radius:7px;padding:8px;text-align:center;font-family:'Press Start 2P';font-size:7px;color:#06121f;cursor:pointer}
+  .b.solo{background:#d97757}.b.lita{background:#10a37f;color:#eafff7}.b.team{background:var(--neon)}
+  .toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:2000}
+  .toast{background:rgba(9,17,33,.96);border:1px solid var(--neon);color:#eaf3ff;font-family:'Press Start 2P';font-size:9px;padding:11px 15px;border-radius:8px;box-shadow:0 0 18px rgba(59,208,255,.4);animation:tin .3s}
+  @keyframes tin{from{transform:translateX(40px);opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo pixel">🏢 GOSCH DEV WAR ROOM<small>PROJECT TRACKER + TEAM CHAT</small></div>
+    <div class="nav pixel"><span class="active">Projects</span><span>Chat</span><span>Agents</span><span>Deploy</span></div>
+    <div class="stat pixel">🪙 <b id="coins">12,450</b></div>
+    <div class="stat pixel">⚡ Lv.<b id="lvl">16</b></div>
+    <div class="xpwrap"><i id="xpBar"></i></div>
+    <div class="stat pixel" id="music" style="cursor:pointer" onclick="toggleMusic()">🎵 OFF</div>
+    <div class="stat pixel" id="clock">--:--:--</div>
+    <div class="tbtn pixel" onclick="resetLayout()">↺ รีเซ็ต</div>
+  </div>
+
+  <div id="desktop">
+    <!-- PIXEL OFFICE -->
+    <div class="win" data-id="office" style="left:300px;top:8px;width:440px;height:316px">
+      <div class="win-bar"><span class="t">🏢 WAR ROOM (LIVE)</span><span class="win-min">—</span></div>
+      <div class="win-body" style="padding:6px">
+        <div class="stage" id="stage"><canvas id="scene" width="360" height="232"></canvas>
+          <div class="neon pixel"><div class="a">EAT</div><div class="b">SLEEP</div><div class="c">CODE</div><div class="d">DEPLOY</div></div>
+          <div class="ovl" id="overlay"></div>
+        </div>
+      </div><div class="win-rs"></div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="win" data-id="projects" style="left:8px;top:8px;width:285px;height:430px">
+      <div class="win-bar"><span class="t">📊 PROJECTS</span><span class="win-min">—</span></div>
+      <div class="win-body">
+        <div style="font-size:14px;color:#9fb6d8">รวมทุกโปรเจกต์ · <span id="pAvg">0%</span></div>
+        <div class="bar" style="margin:6px 0 10px"><i id="pAvgBar" style="width:0%;background:linear-gradient(90deg,#3bd0ff,#6df0c2)"></i><span id="pAvgTx"></span></div>
+        <div id="projList"></div>
+        <div class="addp" onclick="addProject()">＋ เพิ่มโปรเจกต์</div>
+      </div><div class="win-rs"></div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="win" data-id="chat" style="left:300px;top:332px;width:440px;height:300px">
+      <div class="win-bar"><span class="t">💬 TEAM CHAT (3 คน)</span><span class="win-min">—</span></div>
+      <div class="win-body">
+        <div class="chat" id="chatBox"></div>
+        <div class="cin"><textarea id="cmdInput" placeholder="พิมพ์คุยกับทีม... เลือกส่งหาใคร (Ctrl+Enter=ทีม)"></textarea>
+          <div class="cbtn"><div class="b solo" onclick="sendCmd('SOLO')">▶ @Solo</div><div class="b lita" onclick="sendCmd('LITA')">✎ @Lita</div><div class="b team" onclick="sendCmd('AUTO')">⚡ @ทีม</div></div>
+        </div>
+      </div><div class="win-rs"></div>
+    </div>
+
+    <!-- AGENTS -->
+    <div class="win" data-id="agents" style="left:748px;top:8px;width:250px;height:200px">
+      <div class="win-bar"><span class="t">🤖 AGENTS</span><span class="win-min">—</span></div>
+      <div class="win-body" id="agentList"></div><div class="win-rs"></div>
+    </div>
+
+    <!-- ENERGY -->
+    <div class="win" data-id="energy" style="left:748px;top:216px;width:250px;height:150px">
+      <div class="win-bar"><span class="t">⚡ ENERGY / เครดิต</span><span class="win-min">—</span></div>
+      <div class="win-body">
+        <div class="bar"><i id="enBar" style="width:0%"></i><span id="enPct"></span></div>
+        <div class="row" style="margin-top:7px"><span class="k">เหลือ</span><span class="v up" id="enNum">—</span></div>
+        <div class="row"><span class="k">โหมด</span><span class="v" id="enMode">🟢</span></div>
+        <div style="font-size:13px;color:#6b85ad;margin-top:4px;cursor:pointer" onclick="setEnergy()">✎ ตั้งค่า</div>
+      </div><div class="win-rs"></div>
+    </div>
+
+    <!-- DEPLOY -->
+    <div class="win" data-id="deploy" style="left:748px;top:374px;width:250px;height:175px">
+      <div class="win-bar"><span class="t">🚀 DEPLOY STATUS</span><span class="win-min">—</span></div>
+      <div class="win-body">
+        <div class="row"><span class="k">เวอร์ชันสด</span><span class="v up">@16 · Gosch014</span></div>
+        <div class="row"><span class="k">commit</span><span class="v">[V8-Mobile]</span></div>
+        <div class="row"><span class="k">ปุ่มยืนยันนัดวัด</span><span class="v up">LIVE ✅</span></div>
+        <div class="row"><span class="k">clasp/git</span><span class="v">gosch.ttd ✅</span></div>
+      </div><div class="win-rs"></div>
+    </div>
+
+    <!-- STATS -->
+    <div class="win" data-id="stats" style="left:1006px;top:8px;width:240px;height:200px">
+      <div class="win-bar"><span class="t">📈 QUICK STATS</span><span class="win-min">—</span></div>
+      <div class="win-body" id="statsBody"></div><div class="win-rs"></div>
+    </div>
+
+    <!-- GOSCH KPI -->
+    <div class="win" data-id="gosch" style="left:1006px;top:216px;width:240px;height:200px">
+      <div class="win-bar"><span class="t">📋 GOSCH STATUS</span><span class="win-min">—</span></div>
+      <div class="win-body">
+        <div class="row"><span class="k">เคสทั้งหมด</span><span class="v" id="gTotal">—</span></div>
+        <div class="row"><span class="k">เคสเปิดอยู่</span><span class="v up" id="gOpen">—</span></div>
+        <div class="row"><span class="k">รอใบเสนอราคา</span><span class="v down" id="gWait">—</span></div>
+        <div class="row"><span class="k">นัดหมายทั้งหมด</span><span class="v" id="gAppt">—</span></div>
+        <div class="row"><span class="k">เงินค้างเก็บ</span><span class="v up" id="gOut">—</span></div>
+        <div style="font-size:12px;color:#6b85ad;margin-top:5px">📡 <span id="gSrc">กำลังโหลด...</span><br><span id="gUpd"></span> <span style="color:#3bd0ff;cursor:pointer" onclick="loadGosch()">↻ รีเฟรช</span></div>
+      </div><div class="win-rs"></div>
+    </div>
+  </div>
+  <div class="toasts" id="toasts"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+/* ===== WINDOW MANAGER ===== */
+function pt(e){const t=e.touches?e.touches[0]:e;return{x:t.clientX,y:t.clientY}}
+function saveLayout(){const o={};document.querySelectorAll('.win').forEach(w=>{o[w.dataset.id]={x:w.offsetLeft,y:w.offsetTop,w:w.offsetWidth,h:w.offsetHeight,min:w.classList.contains('min')}});localStorage.setItem('gosch_layout',JSON.stringify(o))}
+function dragify(win,handle,mode){let sx,sy,a,b,on=false;
+  const down=e=>{if(mode==='move'&&e.target.closest('.win-min,.win-rs'))return;on=true;const p=pt(e);sx=p.x;sy=p.y;
+    a=mode==='move'?win.offsetLeft:win.offsetWidth;b=mode==='move'?win.offsetTop:win.offsetHeight;
+    win.style.zIndex=++zTop;e.preventDefault();if(mode==='size')e.stopPropagation()};
+  const move=e=>{if(!on)return;const p=pt(e);
+    if(mode==='move'){win.style.left=Math.max(0,a+p.x-sx)+'px';win.style.top=Math.max(0,b+p.y-sy)+'px'}
+    else{win.style.width=Math.max(180,a+p.x-sx)+'px';win.style.height=Math.max(110,b+p.y-sy)+'px'}};
+  const up=()=>{if(on){on=false;saveLayout()}};
+  handle.addEventListener('mousedown',down);handle.addEventListener('touchstart',down,{passive:false});
+  addEventListener('mousemove',move);addEventListener('touchmove',move,{passive:false});
+  addEventListener('mouseup',up);addEventListener('touchend',up)}
+let zTop=10;
+function initWindows(){const saved=JSON.parse(localStorage.getItem('gosch_layout')||'{}');
+  document.querySelectorAll('.win').forEach(win=>{const s=saved[win.dataset.id];
+    if(s){win.style.left=s.x+'px';win.style.top=s.y+'px';win.style.width=s.w+'px';if(!s.min)win.style.height=s.h+'px';if(s.min)win.classList.add('min')}
+    win.addEventListener('mousedown',()=>{win.style.zIndex=++zTop});
+    dragify(win,win.querySelector('.win-bar'),'move');
+    dragify(win,win.querySelector('.win-rs'),'size');
+    win.querySelector('.win-min').onclick=e=>{e.stopPropagation();win.classList.toggle('min');saveLayout()}})}
+function resetLayout(){localStorage.removeItem('gosch_layout');location.reload()}
+
+/* ===== PIXEL OFFICE ===== */
+const cv=$('scene'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,overlay=$('overlay'),stage=$('stage');
+ctx.imageSmoothingEnabled=false;
+function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+const OL='#0f1320';function blk(a,b,w,h,c){px(a-1,b-1,w+2,h+2,OL);px(a,b,w,h,c)}
+const PAL={solo:{hair:'#5b3a29',skin:'#f1c9a5',shirt:'#d97757',pants:'#37414f',accent:'#fff'},
+  lita:{hair:'#222831',skin:'#f1c9a5',shirt:'#10a37f',pants:'#37414f',accent:'#eafff7'},
+  boss:{hair:'#3a2a1c',skin:'#f1c9a5',shirt:'#eab308',pants:'#3a3550',accent:'#fff3c4'}};
+const ST={
+  BIG:{name:'พี่บิ๊ก',role:'OWNER',pal:PAL.boss,acc:'crown',x:180,deskY:90,dc:'#eab308',phase:0,speeches:['ทีมเก่งมาก! 🎉','ลุยเลย','คุ้มสุดๆ 👍'],tagColor:'#a07b00'},
+  LITA:{name:'LITA',role:'Flow Architect',pal:PAL.lita,acc:'headset',x:84,deskY:182,dc:'#10a37f',phase:1.6,speeches:['ออกแบบ flow ✏️','guard ครบไหม?','ส่ง Solo ต่อ!','อย่าแตะเงิน 💰❌'],tagColor:'#0a6b53'},
+  SOLO:{name:'SOLO',role:'Dev / Deploy',pal:PAL.solo,acc:'headset',x:276,deskY:182,dc:'#d97757',phase:3.1,speeches:['clasp push 🚀','node --check ✅','git commit แล้ว','deploy เสร็จ 😎'],tagColor:'#a64a30'}};
+const SERVER={x:332,y:44};
+Object.values(ST).forEach(s=>{s.sIdx=0;s.nextSpeak=2500+Math.random()*4000;
+  const t=document.createElement('div');t.className='tag';t.textContent=s.name;t.style.background=s.tagColor;t.style.color='#fff';overlay.appendChild(t);s.tagEl=t;
+  const b=document.createElement('div');b.className='bub';overlay.appendChild(b);s.bubEl=b});
+const warLabel=document.createElement('div');warLabel.className='tag';warLabel.style.cssText='background:rgba(8,16,28,.85);color:#6df0c2;font-size:11px';warLabel.textContent='📊 GOSCH LIVE';overlay.appendChild(warLabel);
+const neonEl=document.querySelector('.neon');
+let TOD={sky:'#4f93e0',glass:'rgba(150,200,255,.22)',tint:'rgba(0,0,0,0)',night:false};
+function computeTOD(){const h=new Date().getHours();
+  if(h>=6&&h<9)return{sky:'#e9a45c',glass:'rgba(255,210,160,.22)',tint:'rgba(255,170,80,.05)',night:false};
+  if(h>=9&&h<17)return{sky:'#4f93e0',glass:'rgba(150,200,255,.22)',tint:'rgba(0,0,0,0)',night:false};
+  if(h>=17&&h<20)return{sky:'#c56a8a',glass:'rgba(255,170,200,.22)',tint:'rgba(120,40,90,.07)',night:false};
+  return{sky:'#0e1836',glass:'rgba(90,130,200,.14)',tint:'rgba(8,12,40,.24)',night:true}}
+function drawRoom(){for(let y=0;y<H;y+=16)for(let x=0;x<W;x+=16){const a=((x/16+y/16)%2)===0;px(x,y,16,16,a?'#3a2c1e':'#412f20');px(x,y,16,1,'#2e2216');px(x,y,1,16,'#2e2216')}
+  px(0,0,W,40,'#1a2030');px(0,38,W,3,'#0d1019');
+  for(let x=14;x<W-40;x+=58){px(x,6,40,26,'#0e1626');px(x+2,8,36,22,TOD.sky);px(x+2,8,36,9,TOD.glass);
+    if(TOD.night){px(x+8,11,1,1,'#fff');px(x+21,15,1,1,'#cfe');px(x+31,10,1,1,'#fff')}
+    px(x+18,8,2,24,'#0e1626');px(x+2,18,36,2,'#0e1626')}
+  px(120,150,120,70,'#2c2440');px(126,156,108,58,'#382e52')}
+function drawServer(){const x=SERVER.x-14,y=SERVER.y-16;blk(x,y,28,40,'#10161f');
+  for(let i=0;i<5;i++){px(x+3,y+4+i*7,22,4,'#1b2636');px(x+5,y+5+i*7,2,2,(i%2?'#6df0c2':'#3bd0ff'))}px(x+4,y-4,20,4,'#2a3a55')}
+function drawWarScreen(t){const fx=150,fy=150,fw=80,fh=56;px(fx+fw/2-4,fy+fh,8,8,'#10161f');px(fx+fw/2-16,fy+fh+7,32,4,'#1a2230');
+  blk(fx,fy,fw,fh,'#0c1422');px(fx+3,fy+3,fw-6,fh-6,'#0a1426');px(fx+3,fy+3,fw-6,1,'#1d3e60');
+  for(let i=0;i<4;i++){const bh=6+Math.abs(Math.sin(t/600+i*1.3))*18;px(fx+9+i*8,fy+fh-9-bh,6,bh,['#3bd0ff','#6df0c2','#ffd86b','#ff6bd5'][i])}
+  ctx.strokeStyle='#6df0c2';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<7;i++){const xx=fx+45+i*5,yy=fy+16+Math.sin(t/500+i*.8)*6+i*.6;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke();
+  const sl=fy+4+((t/28)%(fh-8));px(fx+3,sl,fw-6,1,'rgba(110,240,194,.22)');px(fx+fw-11,fy+6,4,4,(Math.floor(t/500)%2)?'#6df0c2':'#1b3a2a')}
+function drawWorker(s,t){const cx=s.x,dy=s.deskY,P=s.pal;const tb=Math.floor(t/360+s.phase)%2;const hb=(Math.sin(t/900+s.phase)>.6)?1:0;const top=dy-54+hb;
+  px(cx-19,top+28,38,36,'#222a3a');px(cx-19,top+28,38,5,'#2d384c');px(cx-19,top+28,5,36,'#1b2230');px(cx+14,top+28,5,36,'#1b2230');
+  blk(cx-16,top+27,32,27,P.shirt);px(cx-16,top+27,32,3,'#ffffff22');px(cx-5,top+27,10,7,P.skin);px(cx-9,top+34,18,3,P.accent);px(cx-3,top+37,6,13,P.accent);
+  blk(cx-23,top+35,7,19,P.shirt);blk(cx+16,top+35,7,19,P.shirt);px(cx-23,top+52-tb,7,6,P.skin);px(cx+16,top+52-(1-tb),7,6,P.skin);
+  blk(cx-13,top,26,26,P.skin);px(cx-13,top-4,26,9,P.hair);px(cx-15,top,3,14,P.hair);px(cx+12,top,3,14,P.hair);px(cx-13,top-4,26,2,'#00000033');
+  px(cx-7,top+12,3,5,'#15171f');px(cx+4,top+12,3,5,'#15171f');px(cx-7,top+12,1,2,'#fff');px(cx+4,top+12,1,2,'#fff');px(cx-2,top+20,6,2,'#9b5b4d');
+  px(cx-11,top+17,3,2,'rgba(255,150,130,.45)');px(cx+8,top+17,3,2,'rgba(255,150,130,.45)');
+  if(s.acc==='crown'){px(cx-13,top-7,26,4,'#ffd24a');px(cx-12,top-11,4,4,'#ffd24a');px(cx-2,top-11,4,4,'#ffd24a');px(cx+8,top-11,4,4,'#ffd24a')}
+  if(s.acc==='headset'){px(cx-15,top-2,30,2,'#2a4170');px(cx-17,top-2,3,13,'#2a4170');px(cx+14,top-2,3,13,'#2a4170');px(cx-19,top+9,4,6,P.accent);px(cx+15,top+9,4,6,P.accent);px(cx-15,top+19,7,2,'#2a4170')}
+  px(cx-36,dy,72,17,'#6b4a30');px(cx-36,dy,72,4,'#7d5838');px(cx-36,dy+17,72,3,'#4e3622');px(cx-33,dy-2,66,4,'#0e1016');
+  blk(cx-17,dy-16,34,14,'#11151d');px(cx-15,dy-14,30,10,s.dc);px(cx-15,dy-14,30,3,'#ffffff20');
+  px(cx-12,dy-11,Math.floor(6+tb*8),2,'#ffffff55');px(cx-4,dy-2,8,4,'#0e1016');px(cx-14,dy+5,28,6,'#cfd6e0')}
+let files=[];
+function spawnFile(from,to,kind,cb){files.push({sx:from.x,sy:(from.deskY||from.y)-18,tx:to.x,ty:(to.deskY||to.y)-18,t:0,dur:950,kind,cb})}
+function drawFile(f){const k=Math.min(1,f.t/f.dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const x=f.sx+(f.tx-f.sx)*e,y=f.sy+(f.ty-f.sy)*e-Math.sin(k*Math.PI)*34;
+  const col=f.kind==='deploy'?'#6df0c2':f.kind==='design'?'#c9a0ff':'#ffd86b';blk(x-6,y-5,12,11,col);px(x-6,y-5,6,3,f.kind==='deploy'?'#3bd0ff':'#e0b84a');px(x-3,y,7,1,'#0007');px(x-3,y+2,7,1,'#0007');px(x-9+Math.sin(k*20)*2,y-8,2,2,'#fff')}
+function speak(s,txt){s.bubEl.textContent=txt;s.bubEl.style.opacity=1;clearTimeout(s._bt);s._bt=setTimeout(()=>s.bubEl.style.opacity=0,3000)}
+function placeOverlay(){const sx=stage.clientWidth/W,sy=stage.clientHeight/H;
+  Object.values(ST).forEach(s=>{const lx=s.x*sx,ly=(s.deskY-64)*sy;s.tagEl.style.left=lx+'px';s.tagEl.style.top=ly+'px';s.bubEl.style.left=lx+'px';s.bubEl.style.top=(ly-26)+'px'});
+  warLabel.style.left=(190*sx)+'px';warLabel.style.top=(150*sy)+'px'}
+let last=performance.now();
+function loop(now){const dt=now-last;last=now;TOD=computeTOD();
+  Object.values(ST).forEach(s=>{s.nextSpeak-=dt;if(s.nextSpeak<=0){s.nextSpeak=6000+Math.random()*7000;s.sIdx=(s.sIdx+1)%s.speeches.length;speak(s,s.speeches[s.sIdx])}});
+  drawRoom();drawServer();drawWarScreen(now);drawWorker(ST.BIG,now);drawWorker(ST.LITA,now);drawWorker(ST.SOLO,now);
+  files.forEach(f=>f.t+=dt);files=files.filter(f=>{if(f.t>=f.dur){if(f.cb)f.cb();return false}drawFile(f);return true});
+  if(TOD.tint!=='rgba(0,0,0,0)')px(0,0,W,H,TOD.tint);
+  if(neonEl)neonEl.style.filter=TOD.night?'brightness(1.5) saturate(1.2)':'brightness(1)';
+  placeOverlay();requestAnimationFrame(loop)}
+stage.addEventListener('dblclick',e=>{const r=stage.getBoundingClientRect(),mx=(e.clientX-r.left)/(r.width/W),my=(e.clientY-r.top)/(r.height/H);
+  let best=null,bd=1e9;Object.values(ST).forEach(s=>{const dx=s.x-mx,dy=s.deskY-30-my,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=s}});
+  if(best&&bd<2600){best.sIdx=(best.sIdx+1)%best.speeches.length;speak(best,best.speeches[best.sIdx])}});
+requestAnimationFrame(loop);
+
+/* ===== HUD ===== */
+const START=new Date('2026-06-02').getTime();
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('th-TH',{hour12:false})}setInterval(tick,1000);tick();
+function toast(m){const el=document.createElement('div');el.className='toast';el.textContent=m;$('toasts').appendChild(el);
+  setTimeout(()=>{el.style.transition='.4s';el.style.opacity=0;el.style.transform='translateX(40px)';setTimeout(()=>el.remove(),400)},3200)}
+function toggleMusic(){if(!window._ac){_ac=new(AudioContext||webkitAudioContext)();_mg=_ac.createGain();const lp=_ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;_mg.connect(lp);lp.connect(_ac.destination);_mg.gain.value=.7;_ci=0}
+  _mon=!window._mon;if(_mon){_ac.resume();mstep();_mt=setInterval(mstep,2000);$('music').textContent='🎵 ON'}else{clearInterval(_mt);$('music').textContent='🎵 OFF'}}
+const _CH=[[220,261.63,329.63],[174.61,220,261.63],[196,246.94,329.63],[164.81,196,246.94]];
+function mstep(){const t=_ac.currentTime,ch=_CH[_ci++%_CH.length];ch.forEach(f=>mnote(f,t,1.9,'triangle',.05));mnote(ch[0]/2,t,1.9,'sine',.06)}
+function mnote(f,s,d,ty,g){const o=_ac.createOscillator(),ga=_ac.createGain();o.type=ty;o.frequency.value=f;o.connect(ga);ga.connect(_mg);ga.gain.setValueAtTime(0,s);ga.gain.linearRampToValueAtTime(g,s+.5);ga.gain.linearRampToValueAtTime(0,s+d);o.start(s);o.stop(s+d+.1)}
+
+// game
+let game=JSON.parse(localStorage.getItem('gosch_game')||'{"coins":12450,"lvl":16,"xp":20,"xpMax":100}');
+function renderGame(){$('coins').textContent=game.coins.toLocaleString();$('lvl').textContent=game.lvl;$('xpBar').style.width=Math.min(100,Math.round(game.xp/game.xpMax*100))+'%'}
+function gainXP(n){game.coins+=n;game.xp+=40;while(game.xp>=game.xpMax){game.xp-=game.xpMax;game.lvl++;game.xpMax=Math.round(game.xpMax*1.15);toast('⭐ LEVEL UP! Lv.'+game.lvl)}localStorage.setItem('gosch_game',JSON.stringify(game));renderGame()}
+renderGame();
+// energy
+let energy=JSON.parse(localStorage.getItem('gosch_energy')||'{"cur":8600,"max":10000}');
+function renderEnergy(){const p=Math.max(0,Math.min(100,Math.round(energy.cur/Math.max(1,energy.max)*100)));$('enBar').style.width=p+'%';$('enPct').textContent=p+'%';$('enNum').textContent=energy.cur.toLocaleString()+' / '+energy.max.toLocaleString();
+  $('enBar').style.background=p>50?'linear-gradient(90deg,#3bd0ff,#6df0c2)':p>20?'linear-gradient(90deg,#ffd86b,#ff9f43)':'linear-gradient(90deg,#ff6b6b,#ff3b3b)';$('enMode').textContent=p>50?'🟢 ปกติ':p>20?'🟡 ระวัง':'🔴 ใกล้หมด'}
+function spendEnergy(n){energy.cur=Math.max(0,energy.cur-n);localStorage.setItem('gosch_energy',JSON.stringify(energy));renderEnergy()}
+function setEnergy(){const c=prompt('เครดิตที่เหลือ:',energy.cur);if(c===null)return;const m=prompt('เครดิตเต็ม:',energy.max);energy.cur=Math.max(0,parseInt(c)||0);energy.max=Math.max(1,parseInt(m)||1);localStorage.setItem('gosch_energy',JSON.stringify(energy));renderEnergy()}
+renderEnergy();
+// agents panel
+function avatar(s){const c=document.createElement('canvas');c.width=c.height=26;const x=c.getContext('2d'),P=s.pal,p=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+  p(5,4,16,12,P.skin);p(5,3,16,5,P.hair);p(9,9,3,3,'#15171f');p(15,9,3,3,'#15171f');p(9,9,1,1,'#fff');p(15,9,1,1,'#fff');p(11,13,4,1,'#9b5b4d');p(4,16,18,9,P.shirt);
+  if(s.acc==='headset'){p(4,3,18,2,'#2a4170');p(2,7,2,5,P.accent);p(22,7,2,5,P.accent)}if(s.acc==='crown'){p(7,0,12,3,'#ffd24a')}return c.toDataURL()}
+const AVA={SOLO:avatar(ST.SOLO),LITA:avatar(ST.LITA),'พี่บิ๊ก':avatar(ST.BIG)};
+function dotInfo(s){return s==='working'?['#6df0c2','🟢 กำลังทำ']:s==='idle'?['#ffd86b','🟡 ว่าง']:['#3bd0ff','🔵 ออนไลน์']}
+function renderAgents(d){$('agentList').innerHTML='';(d.agents||[]).forEach(a=>{const[col,lab]=dotInfo(a.status);const r=document.createElement('div');r.className='agent';
+  r.innerHTML=`<img class="face" src="${AVA[a.name]||AVA.SOLO}"><div style="flex:1"><div class="nm">${a.name} <span style="font-size:11px;color:${col}">${lab}</span></div><div class="doing">${(a.doing||'').replace(/</g,'&lt;')}</div></div>`;
+  $('agentList').appendChild(r)});
+  if(d.updated){const u=document.createElement('div');u.style.cssText='font-size:12px;color:#6b85ad;margin-top:6px;border-top:1px dashed rgba(120,160,210,.2);padding-top:5px';u.innerHTML='📡 อัปเดตสด '+d.updated+(d.focus?' · โฟกัส: '+d.focus:'');$('agentList').appendChild(u)}}
+let _prevP={};
+function applyProjects(list){list.forEach(pr=>{const w=_prevP[pr.n];if(w!=null&&w<100&&pr.p>=100){gainXP(50);toast('🚀 "'+pr.n.slice(0,20)+'" เสร็จ! +50🪙');spawnFile(ST.SOLO,SERVER,'deploy')}_prevP[pr.n]=pr.p});projects=list;renderProjects();renderStats()}
+function loadLive(){fetch('live.json?_='+Date.now()).then(r=>r.json()).then(d=>{renderAgents(d);if(d.projects)applyProjects(d.projects)}).catch(()=>{$('agentList').innerHTML='<div class="mut" style="font-size:14px">โหลดสถานะไม่ได้ (เปิดผ่าน localhost)</div>'})}
+loadLive();setInterval(loadLive,5000);
+// stats
+function renderStats(){const done=projects.filter(p=>p.p>=100).length,doing=projects.filter(p=>p.p<100&&p.p>=10).length;
+  $('statsBody').innerHTML=`<div class="row"><span class="k">โปรเจกต์ทั้งหมด</span><span class="v">${projects.length}</span></div>
+  <div class="row"><span class="k">เสร็จแล้ว</span><span class="v up">${done}</span></div>
+  <div class="row"><span class="k">กำลังทำ</span><span class="v">${doing}</span></div>
+  <div class="row"><span class="k">deploy วันนี้</span><span class="v up">3</span></div>
+  <div class="row"><span class="k">Level</span><span class="v up">${game.lvl}</span></div>`}
+
+// projects
+let projects=JSON.parse(localStorage.getItem('gosch_projects')||'null')||[
+  {n:'GOSCH V8 — Mobile Button Layer',own:'Solo + Lita',p:70,done:5,total:8,note:'ปุ่มยืนยันนัดวัด ✅ · ถัดไป ออกวัดหน้างาน'},
+  {n:'GOSCH V8 — Code Cleanup (Dedup)',own:'Solo',p:100,done:8,total:8,note:'ลบ dead code 650 บรรทัด · deploy แล้ว'},
+  {n:'Command Center / Dashboard',own:'Solo',p:65,done:7,total:10,note:'ตัวละคร+ไฟล์บิน+XP+หน้าต่างลากได้'},
+  {n:'Phase 2 — ต่อ Google Sheet จริง',own:'Solo',p:5,done:0,total:6,note:'รอเริ่ม: ดึง KPI จริงเข้าหน้านี้'}];
+function statusOf(p){return p>=100?['เสร็จ ✅','b-done','#6df0c2']:p>=40?['กำลังทำ','b-do','#3bd0ff']:p>=10?['เริ่มแล้ว','b-rev','#c9a0ff']:['วางแผน','b-plan','#5b7aa6']}
+function saveProjects(){localStorage.setItem('gosch_projects',JSON.stringify(projects));renderProjects();renderStats()}
+function renderProjects(){const avg=Math.round(projects.reduce((a,b)=>a+b.p,0)/projects.length);
+  $('pAvg').textContent=projects.length+' โปรเจกต์ · เฉลี่ย '+avg+'%';$('pAvgBar').style.width=avg+'%';$('pAvgTx').textContent=avg+'%';
+  $('projList').innerHTML='';projects.forEach((pr,i)=>{const[st,bc,col]=statusOf(pr.p);const d=document.createElement('div');d.className='proj';d.style.borderLeftColor=col;
+    d.innerHTML=`<h4>${pr.n.replace(/</g,'&lt;')}</h4>
+      <div class="meta"><span>🤖 ${pr.own} · ${pr.done}/${pr.total} งาน</span><span class="badge ${bc}">${st}</span></div>
+      <div class="bar" style="margin-top:6px"><i style="width:${pr.p}%;background:${col}"></i><span>${pr.p}%</span></div>
+      <div class="meta"><span class="mut">${(pr.note||'').replace(/</g,'&lt;')}</span></div>`;
+    $('projList').appendChild(d)})}
+function addProject(){toast('📝 โปรเจกต์ดูแลโดย Solo อัตโนมัติ — บอกผมในแชตได้เลย')}
+renderProjects();renderStats();
+
+// chat
+let chatLog=JSON.parse(localStorage.getItem('gosch_chat2')||'[]');
+function renderChat(){$('chatBox').innerHTML='';chatLog.slice(-40).forEach(m=>{const d=document.createElement('div');d.className='m '+(m.cls||'');
+  d.innerHTML=`<b>${m.who}</b> <span style="color:#6b85ad;font-size:12px">${m.time}</span><br>${m.text.replace(/</g,'&lt;')}`;$('chatBox').appendChild(d)});$('chatBox').scrollTop=$('chatBox').scrollHeight}
+function pushChat(who,text,cls){chatLog.push({who,text,cls,time:new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})});if(chatLog.length>120)chatLog=chatLog.slice(-120);localStorage.setItem('gosch_chat2',JSON.stringify(chatLog));renderChat()}
+function sendCmd(target){const inp=$('cmdInput'),text=inp.value.trim();if(!text)return;let who=target;
+  if(target==='AUTO'){const fw=['flow','guard','ออกแบบ','ดีไซน์','สถานะ','เงื่อนไข','spec'];who=fw.some(w=>text.toLowerCase().includes(w))?'LITA':'SOLO'}
+  spendEnergy(20);pushChat('พี่บิ๊ก','@'+who+' '+text,'you');const me=who==='SOLO'?ST.SOLO:ST.LITA;
+  speak(ST.BIG,'มอบงานให้ '+who+'! 📋');spawnFile(ST.BIG,me,'task',()=>speak(me,'รับงานครับ! 📝'));
+  setTimeout(()=>pushChat(who,who==='SOLO'?'รับงาน เดี๋ยวลงมือ + verify โค้ดจริง 🛠️':'รับงาน เดี๋ยวออกแบบ flow + guard ✏️',who.toLowerCase()),1000);inp.value=''}
+$('cmdInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))sendCmd('AUTO')});
+renderChat();if(!chatLog.length){pushChat('SOLO','Dev War Room พร้อมแล้วครับพี่บิ๊ก 🚀','solo');pushChat('LITA','ลากหน้าต่างจัดวางได้เลย ✏️','lita')}
+
+// Phase 2: real GOSCH data
+function loadGosch(){fetch('gosch_status.json?_='+Date.now()).then(r=>r.json()).then(d=>{
+  $('gTotal').textContent=d.totalCases;$('gOpen').textContent=d.openCases;$('gWait').textContent=d.waitingQuote;
+  $('gAppt').textContent=d.appointments;$('gOut').textContent='฿'+(d.outstanding||0).toLocaleString();
+  $('gSrc').textContent=d.source||'ชีตจริง';$('gUpd').textContent='อัปเดต '+d.updated;
+}).catch(()=>{$('gSrc').textContent='โหลดข้อมูลจริงไม่ได้';$('gUpd').textContent='(ต้องเปิดผ่าน localhost ไม่ใช่ double-click)'})}
+loadGosch();
+
+initWindows();
+</script>
+</body>
+</html>
